@@ -7,6 +7,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -19,10 +21,11 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+    'name',
+    'email',
+    'password',
+    'role',
+];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -46,4 +49,18 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function ownedProjects(): HasMany
+{
+    return $this->hasMany(Project::class, 'owner_id');
+}
+
+public function projects(): BelongsToMany
+{
+    return $this->belongsToMany(Project::class, 'project_members')->withTimestamps();
+}
+
+public function assignedTasks(): HasMany
+{
+    return $this->hasMany(Task::class, 'assigned_to');
+}
 }
